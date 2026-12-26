@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://sbyqfzozhptwsbhzogod.supabase.co blob:; connect-src https://sbyqfzozhptwsbhzogod.supabase.co; base-uri 'none'; form-action 'none'">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Portfolio Admin</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header class="admin-head">
+    <b>PORTFOLIO / ADMIN</b>
+    <nav>
+      <a href="./">View portfolio →</a>
+      <button type="button" class="btn-admin secondary" id="logout" hidden>Sign out</button>
+    </nav>
+  </header>
+  <main class="wrap" id="app"><p role="status">Loading…</p></main>
+  <p id="notice" role="status" hidden></p>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
