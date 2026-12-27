@@ -20,9 +20,26 @@ jobs:
       - uses: actions/checkout@v4
       - name: Refuse to publish secret keys
         run: |
-          if grep -rEn 'sb_secret_[A-Za-z0-9_-]{8,}|"role": *"service_role"|c2VydmljZV9yb2xl' site; then
-            echo "A secret key was found in site/"; exit 1
-          fi
+          python3 - <<'PY'
+          import base64, json, re, subprocess, sys
+          bad = []
+          for path in subprocess.check_output(['git', 'ls-files', '-z'], text=True).split('\0'):
+              if not path:
+                  continue
+              text = open(path, errors='ignore').read()
+              if re.search(r'sb_secret_[A-Za-z0-9_-]{8,}|sbp_[a-f0-9]{20,}', text):
+                  bad.append(path)
+              for payload in re.findall(r'eyJ[\w-]+\.(eyJ[\w-]+)\.[\w-]+', text):
+                  try:
+                      role = json.loads(base64.urlsafe_b64decode(payload + '=' * (-len(payload) % 4))).get('role')
+                  except ValueError:
+                      continue
+                  if role == 'service_role':
+                      bad.append(path)
+          if bad:
+              sys.exit('Secret key found in: ' + ', '.join(sorted(set(bad))))
+          print('No secret keys found.')
+          PY
       - name: Check JavaScript syntax
         run: for f in site/js/*.js; do node --input-type=module --check < "$f"; done
       - uses: actions/configure-pages@v5

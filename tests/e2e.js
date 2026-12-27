@@ -118,6 +118,16 @@ async function mock(route) {
     assert.equal(await site.getAttribute('html', 'dir'), 'ltr');
   });
 
+  await test('no login or a forged login gives no dashboard and cannot write', async () => {
+    await admin.goto(`${base}admin.html`);
+    await admin.locator('input[type=password]').waitFor();
+    assert.equal(await admin.locator('.tabs, textarea, input[type=file]').count(), 0);
+    await admin.evaluate(() => sessionStorage.setItem('portfolioSession', JSON.stringify({ access_token: 'forged', refresh_token: 'x', expires_at: 9999999999, user: { email: 'admin@test.dev', app_metadata: { role: 'admin' } } })));
+    await admin.reload();
+    await admin.getByText('not the site administrator').waitFor();
+    assert.equal(await admin.locator('.tabs, textarea, input[type=file]').count(), 0);
+    await admin.click('#logout');
+  });
   await test('dashboard rejects a wrong password', async () => {
     await admin.goto(`${base}admin.html`);
     await admin.fill('input[type=email]', 'admin@test.dev');
